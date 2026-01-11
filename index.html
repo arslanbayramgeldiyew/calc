@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<link rel="manifest" href="manifest.json">
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TÜRKMENGAZ - Hasaplaýjy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --bg-dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --neon-shadow: 0 0 15px rgba(79, 172, 254, 0.5);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            max-width: 450px;
+            width: 100%;
+        }
+
+        h2 {
+            text-align: center;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+        /* Стиль вкладок */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: rgba(0,0,0,0.2);
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.3s;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn.active {
+            background: var(--secondary);
+            color: #0f172a;
+            box-shadow: var(--neon-shadow);
+        }
+
+        .calc-section { display: none; }
+        .calc-section.active { display: block; animation: fadeIn 0.5s; }
+
+        .input-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 8px; font-size: 0.85rem; color: #94a3b8; }
+        
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper i { position: absolute; left: 15px; color: var(--primary); }
+
+        input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            color: white;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        input:focus { border-color: var(--secondary); box-shadow: var(--neon-shadow); }
+
+        button.main-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            color: #0f172a;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .results {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(79, 172, 254, 0.1);
+            border-left: 4px solid var(--primary);
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-item span { color: var(--primary); font-weight: bold; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: var(--glass); border-radius: 10px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
+        th { color: var(--primary); }
+    </style>
+<link rel="manifest" href="manifest.json">
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</head>
+<body>
+
+<div class="container">
+    <h2><i class="fas fa-atom"></i> TÜRKMENGAZ</h2>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'direct')">Dykyzlyk</button>
+        <button class="tab-btn" onclick="openTab(event, 'reverse')">Gaz agramy (m<sub>г</sub>)</button>
+    </div>
+
+    <div class="input-group">
+        <label>Atmosfera basyş P (мм рт. ст.)</label>
+        <div class="input-wrapper">
+            <i class="fas fa-gauge-high"></i>
+            <input type="number" id="p_val" value="760" step="0.1">
+        </div>
+    </div>
+    <div class="input-group">
+        <label>Otag temperatura t (°C)</label>
+        <div class="input-wrapper">
+            <i class="fas fa-temperature-half"></i>
+            <input type="number" id="t_val" value="20" step="0.1">
+        </div>
+    </div>
+    <div class="input-group">
+        <label>Obýom V (l)</label>
+        <div class="input-wrapper">
+            <i class="fas fa-box-open"></i>
+            <input type="number" id="v_val" value="0.5" step="0.001">
+        </div>
+    </div>
+    <div class="input-group">
+        <label>Howa b/n agramy m<sub>в</sub> (г)</label>
+        <div class="input-wrapper">
+            <i class="fas fa-wind"></i>
+            <input type="number" id="mv_val" placeholder="0.0000" step="0.0001">
+        </div>
+    </div>
+
+    <hr style="border: 0.5px solid rgba(255,255,255,0.1); margin: 20px 0;">
+
+    <div id="direct" class="calc-section active">
+        <div class="input-group">
+            <label>Gaz b/n agramy m<sub>г</sub> (г)</label>
+            <div class="input-wrapper">
+                <i class="fas fa-weight-hanging"></i>
+                <input type="number" id="mg_val" placeholder="0.0000" step="0.0001">
+            </div>
+        </div>
+        <button class="main-btn" onclick="calculateDirect()">Hasapla</button>
+    </div>
+
+    <div id="reverse" class="calc-section">
+        <div class="input-group">
+            <label>Gerekli Dykyzlyk ρ₂₀ (кг/м³)</label>
+            <div class="input-wrapper">
+                <i class="fas fa-fill-drip"></i>
+                <input type="number" id="target_rho" placeholder="Mysal: 0.7500" step="0.0001">
+            </div>
+        </div>
+        <button class="main-btn" onclick="calculateReverse()">m<sub>г</sub> tap</button>
+    </div>
+
+    <div class="results" id="output">
+        <div id="res_details">
+            <div class="result-item">Koeffissient K: <span id="res_k">-</span></div>
+            <div class="result-item">K &times; V: <span id="res_kv">-</span></div>
+        </div>
+        <div class="result-item" style="font-size: 1.3rem; margin-top: 10px;">
+            <span id="res_label">Netije:</span> <span id="res_final">-</span>
+        </div>
+    </div>
+</div>
+
+<div style="width: 100%; max-width: 850px; margin-top: 30px;">
+    <h3 style="text-align: center;"><i class="fas fa-clock-rotate-left"></i> Hasaplamalar taryhy</h3>
+    <table id="historyTable">
+        <thead>
+            <tr>
+                <th>Wagt</th>
+                <th>Görnüşi</th>
+                <th>K</th>
+                <th>ρ₂₀</th>
+                <th>m<sub>г</sub> (г)</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+function openTab(evt, tabName) {
+    let sections = document.getElementsByClassName("calc-section");
+    for (let s of sections) s.classList.remove("active");
+    
+    let tabs = document.getElementsByClassName("tab-btn");
+    for (let t of tabs) t.classList.remove("active");
+
+    document.getElementById(tabName).classList.add("active");
+    evt.currentTarget.classList.add("active");
+    document.getElementById('output').style.display = 'none';
+}
+
+function getCommonValues() {
+    return {
+        P: parseFloat(document.getElementById('p_val').value),
+        t: parseFloat(document.getElementById('t_val').value),
+        V: parseFloat(document.getElementById('v_val').value),
+        mv: parseFloat(document.getElementById('mv_val').value)
+    };
+}
+
+function calculateDirect() {
+    const {P, t, V, mv} = getCommonValues();
+    const mg = parseFloat(document.getElementById('mg_val').value);
+
+    if ([P, t, V, mv, mg].some(isNaN)) return alert("Maglumatlary doly ýazyň!");
+
+    const K = (293 * P) / ((273 + t) * 760);
+    const KV = K * V;
+    const rho = ((mg - mv) / KV) + 1.205;
+
+    displayResults(K, KV, rho.toFixed(4), "ρ₂₀:", "кг/м³");
+    addToHistory("Göni", K, rho.toFixed(4), mg.toFixed(4));
+}
+
+function calculateReverse() {
+    const {P, t, V, mv} = getCommonValues();
+    const targetRho = parseFloat(document.getElementById('target_rho').value);
+
+    if ([P, t, V, mv, targetRho].some(isNaN)) return alert("Maglumatlary doly ýazyň!");
+
+    const K = (293 * P) / ((273 + t) * 760);
+    const KV = K * V;
+    
+    // Reverse formula: mg = (rho - 1.205) * (K*V) + mv
+    const mgResult = (targetRho - 1.205) * KV + mv;
+
+    displayResults(K, KV, mgResult.toFixed(4), "Gerekli m<sub>г</sub>:", "г");
+    addToHistory("Yzyna", K, targetRho.toFixed(4), mgResult.toFixed(4));
+}
+
+function displayResults(k, kv, final, label, unit) {
+    document.getElementById('res_k').innerText = k.toFixed(4);
+    document.getElementById('res_kv').innerText = kv.toFixed(4);
+    document.getElementById('res_label').innerHTML = label;
+    document.getElementById('res_final').innerText = `${final} ${unit}`;
+    document.getElementById('output').style.display = 'block';
+}
+
+function addToHistory(type, k, rho, mg) {
+    const table = document.getElementById('historyTable').querySelector('tbody');
+    const row = table.insertRow(0);
+    const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    
+    row.innerHTML = `
+        <td>${time}</td>
+        <td>${type}</td>
+        <td>${k.toFixed(4)}</td>
+        <td style="color:var(--primary)">${rho}</td>
+        <td>${mg}</td>
+    `;
+}
+</script>
+
+</body>
+</html>
